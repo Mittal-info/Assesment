@@ -1,0 +1,1811 @@
+Software Engineering — M5-A1
+M5: Database Management
+Complete Answer Sheet — English
+Student Name: Mittal Rabari
+Program: Software Engineering
+Assessment Code: M5-A1
+Stack: SQL / MySQL 8.x
+-----------------------------------------------------
+
+SECTION A — CONCEPT APPLICATION
+S1. Database Constraints
+In a food delivery application, 
+constraints are important for maintaining data accuracy and consistency.
+
+restaurant_id as PRIMARY KEY:
+The restaurant_id in the restaurants table should be a primary key because every restaurant must have a unique identifier. It prevents duplicate restaurant IDs.
+
+name as NOT NULL:
+The restaurant name should be declared NOT NULL because every restaurant record must have a name. A restaurant without a name would be difficult to identify.
+
+restaurant_id as FOREIGN KEY:
+The restaurant_id in the menu_items table should be a foreign key referencing restaurants(restaurant_id). This ensures that every menu item belongs to an existing restaurant.
+
+order_id as PRIMARY KEY:
+The order_id in the orders table should be a primary key because every order must have a unique identifier.
+==========================================================
+
+S2. Importance of the WHERE Clause
+The WHERE clause is essential because it specifies exactly which records should be updated or deleted.
+
+For example, to cancel pending orders older than seven days:
+
+UPDATE orders
+SET status = 'Cancelled'
+WHERE order_date < CURRENT_DATE - INTERVAL 7 DAY
+  AND status = 'Pending';
+
+To delete unavailable menu items from closed restaurants:
+
+DELETE FROM menu_items
+WHERE status = 'Unavailable'
+  AND restaurant_id IN (
+      SELECT restaurant_id
+      FROM restaurants
+      WHERE status = 'Closed'
+  );
+  =======================================================
+  Log in
+
+Sign up for free
+You said:
+
+ASSESSMENT FILE
+Software Engineering
+M5-A1
+M5 - Database Management
+PROGRAM
+Software
+Engineering
+ASSESSMENT CODE
+M5-A1
+TOTAL TIME
+3 Hours
+STACK
+SQL
+GENERAL INSTRUCTIONS
+Attempt all sections. Write all queries and PL/SQL blocks in standard SQL compatible with
+MySQL 8.x unless stated otherwise. For coding tasks, submit your .sql source file along with a
+screenshot of your query output from MySQL Workbench or CLI. Label every task clearly with its
+section and task number. All work must be your own.
+A Section A  —  Concept Application
+Answer all questions. Each question presents a real-world scenario followed by a concept-specific
+question.
+S
+1
+SCENARIO
+You are designing the database for a food delivery application. It stores restaurant
+details, menu items linked to each restaurant, and customer orders. You must decide
+which columns need NOT NULL constraints, which serve as PRIMARY KEYs, and which link
+tables via FOREIGN KEYs.
+Question: Justify your constraint choices for at least three columns across two tables. What
+data integrity problems would arise if these constraints were not applied?
+S
+2
+SCENARIO
+You are managing the database for a food delivery platform. The operations team asks
+you to update the status of all orders placed more than 7 days ago that are still marked
+'Pending' to 'Cancelled', and to permanently delete menu items marked 'Unavailable'
+from restaurants that have closed.
+Question: Explain why the WHERE clause is essential in each DML statement. What could go
+wrong with an UPDATE or DELETE executed without a proper WHERE condition?
+Software Engineering  •  M5 - Database Management  •  M5-A1 Page 1
+ASSESSMENT FILE
+Software Engineering
+M5-A1
+S
+3
+SCENARIO
+You are building a revenue dashboard for a food delivery startup. The management
+wants total revenue, average order value, and number of orders per restaurant — but
+only for restaurants that have processed more than 20 orders in the current month.
+Question: Which SQL clauses and aggregate functions would you use to produce this report?
+Explain why HAVING must be used here rather than WHERE to filter by aggregate results.
+S
+4
+SCENARIO
+You are developing an order history page. The orders table has order_id, customer_id,
+restaurant_id, and total_amount. The restaurants table has restaurant_id and name.
+The page must show order ID, restaurant name, and amount for every order — including
+any that reference a restaurant no longer in the table.
+Question: Compare INNER JOIN and LEFT JOIN for this query. Which would you use and why?
+Describe what each join type does to records that have no match in the other table.
+S
+5
+SCENARIO
+You are building the analytics layer for a food delivery platform. A senior developer
+proposes a VIEW called top_restaurants showing restaurant name, total orders, and
+average rating — hiding raw ID columns from the front-end team.
+Question: Justify why a VIEW is preferred over direct table access here. What are two limitations
+the front-end developer should be aware of when working with this VIEW?
+S
+6
+SCENARIO
+You are implementing the payment module for a food delivery app. When a customer
+places an order, the system must deduct the amount from the customer's wallet
+balance and record the payment simultaneously. During load testing, the wallet
+deduction completes but the payment record insert occasionally fails, leaving balances
+inconsistent.
+Question: Which database mechanism should have prevented this inconsistency? Explain how
+COMMIT, ROLLBACK, and SAVEPOINT work together to ensure both operations succeed or neither
+takes effect.
+B Section B  —  Practical Coding Tasks
+Software Engineering  •  M5 - Database Management  •  M5-A1 Page 2
+ASSESSMENT FILE
+Software Engineering
+M5-A1
+Complete all tasks. Each task targets one or more specific SQL/PL/SQL concepts from the module.
+Submit your .sql file and a screenshot of the output from MySQL Workbench or CLI.
+Task 1: Design and Populate a Restaurant Database
+Create a structured schema for a food delivery system and populate it with sample data using
+DDL and DML commands.
+Create a database named foodapp_db and a table named restaurants with columns:
+restaurant_id (INT, AUTO_INCREMENT, PRIMARY KEY), name (VARCHAR, NOT NULL), city
+(VARCHAR), cuisine_type (VARCHAR), and rating (DECIMAL(3,1)).
+Insert at least 6 restaurant records spanning at least 3 different cities.
+Update the rating of one restaurant and delete one restaurant record using a WHERE condition.
+Write a SELECT query that retrieves all restaurants sorted by rating in descending order.
+Task 2: Aggregate Revenue Reporting on Orders
+Write SELECT queries using aggregate functions and GROUP BY to produce a restaurant-level
+revenue summary from order data.
+Create an orders table with columns: order_id, restaurant_id, customer_name, total_amount,
+and order_date. Insert at least 12 orders distributed across at least 4 restaurants.
+Write a query to show total revenue and average order value per restaurant.
+Write a query using HAVING to list only restaurants whose total revenue exceeds Rs 5,000.
+Write a query to retrieve the 5 most recent orders using ORDER BY and LIMIT.
+Task 3: Multi-Table JOINs and Menu Summary View
+Build a two-table schema for restaurants and menu items, write JOIN queries to combine data,
+and create a summary VIEW.
+Create two tables: restaurants (restaurant_id, name, city) and menu_items (item_id,
+restaurant_id, item_name, price, category). Link them with a FOREIGN KEY on restaurant_id.
+Insert at least 5 restaurants and 12 menu items; at least one restaurant must have no menu
+items.
+Write an INNER JOIN query listing restaurant name, item name, and price for all available items.
+Write a LEFT JOIN query so that restaurants with no items also appear in results, with NULL
+values in item columns.
+Create a VIEW named restaurant_menu_summary showing restaurant name, total number of
+menu items, and average item price grouped by restaurant.
+Software Engineering  •  M5 - Database Management  •  M5-A1
+Page 3
+Task 4: PL/SQL Order Placement Procedure
+ASSESSMENT FILE
+Software Engineering
+M5-A1
+Write a stored procedure to process a customer order with wallet deduction and full
+transaction control.
+Create a stored procedure named place_order that accepts customer_id, restaurant_id, and
+amount as parameters.
+Deduct the amount from the customer's wallet_balance in a customers table and insert a new
+record into the orders table.
+Use a transaction block: if the customer's wallet_balance is insufficient, ROLLBACK everything;
+otherwise COMMIT.
+Test with a valid order and an order exceeding wallet balance. Screenshot both outcomes
+from MySQL Workbench.
+C Section C  —  Mini Capstone Project
+Mini Project:  Food Delivery Platform — Backend Database
+Objective:
+Build the complete backend database for a Food Delivery application, combining DDL, DML,
+JOINs, Views, and PL/SQL into a single integrated .sql script.
+Your project must:
+Create three tables: restaurants (restaurant_id, name, city, cuisine_type, created_at),
+menu_items (item_id, restaurant_id, item_name, price, category) with a FOREIGN KEY on
+restaurant_id, and orders (order_id, customer_name, restaurant_id, item_id, quantity,
+total_amount, order_date) with a FOREIGN KEY on restaurant_id — all with appropriate
+PRIMARY KEY and NOT NULL constraints.
+Populate with at least 3 restaurants, 4 menu categories, and 15 order records distributed
+across restaurants.
+Create a VIEW named restaurant_sales_summary showing restaurant name, total number of
+orders, and total revenue grouped by restaurant.
+Write a stored procedure named add_order that accepts customer_name, restaurant_id,
+item_id, and quantity, calculates total_amount from the menu item price, validates the
+restaurant exists (ROLLBACK if not), and inserts the order record.
+Write a TRIGGER named after_order_insert that logs a record into an order_audit table
+(order_id, restaurant_id, action='INSERT', log_time=NOW()) immediately after every new order
+is created.
+D Section D  —  AI-Augmented Learning
+Software Engineering  •  M5 - Database Management  •  M5-A1
+Page 4
+STEP 1  ·  BUILD WITH AI
+ASSESSMENT FILE
+Software Engineering
+M5-A1
+Use an AI tool of your choice (ChatGPT, Claude, GitHub Copilot, etc.) to help you write a stored
+procedure that:
+Accepts a restaurant_id and a month number (1–12) as inputs and returns a summary
+showing total orders, total revenue, and average order value for that restaurant in that month.
+Handles the case where the restaurant has no orders in that month by returning a meaningful
+message rather than an empty result.
+Uses a SELECT with GROUP BY and aggregate functions to compute the summary values
+correctly.
+Runs successfully in MySQL Workbench — screenshot output for at least two different
+restaurant_id and month combinations.
+STEP 2  ·  TEST & DEBUG  (WITHOUT AI)
+Then, working without AI, test the stored procedure and find at least one bug, limitation, or
+improvement in the AI's solution. Fix it yourself.
+SUBMIT
+1
+The exact prompt(s) you gave the AI tool.
+2 The AI's original stored procedure code and your corrected/improved version.
+All 3 items required
+3 A 3–4 line note explaining what you changed and why the AI's version needed
+improvement.
+Software Engineering  •  M5 - Database Management  •  M5-A1
+Page 5
+
+ChatGPT said:
+I can help you turn this assessment into a complete MySQL 8.x .sql solution, including Sections A–D, with code you can run in MySQL Workbench.
+
+Because the assessment says “All work must be your own”, use the solution below as a study/reference draft and make sure you understand and adapt it before submitting.
+
+Section A — Concept Application
+S1. Constraints
+For a food-delivery database:
+
+restaurants.restaurant_id should be a PRIMARY KEY because every restaurant needs a unique identifier.
+restaurants.name should be NOT NULL because a restaurant record without a name is not meaningful.
+menu_items.restaurant_id should be a FOREIGN KEY referencing restaurants.restaurant_id. This prevents a menu item from referring to a restaurant that does not exist.
+orders.order_id should be a PRIMARY KEY because every order must be uniquely identifiable.
+orders.customer_id should be NOT NULL if every order must belong to a customer.
+Without these constraints, duplicate restaurant/order IDs could occur, required information could be missing, and orphan menu items or orders could reference nonexistent restaurants or customers. This would lead to inconsistent and unreliable data.
+
+S2. WHERE in UPDATE and DELETE
+The WHERE clause identifies exactly which records should be changed.
+
+For example:
+
+UPDATE orders
+SET status = 'Cancelled'
+WHERE order_date < CURRENT_DATE - INTERVAL 7 DAY
+  AND status = 'Pending';
+
+Similarly:
+
+DELETE FROM menu_items
+WHERE status = 'Unavailable'
+  AND restaurant_id IN (
+      SELECT restaurant_id
+      FROM restaurants
+      WHERE status = 'Closed'
+  );
+
+Without WHERE, an UPDATE changes every row in the table and a DELETE removes every row. This can cause major data loss or incorrect modifications that may be difficult or impossible to recover.
+
+S3. Aggregate revenue report
+Use:
+
+JOIN if restaurant information is stored separately.
+GROUP BY to create one result group per restaurant.
+SUM() for total revenue.
+AVG() for average order value.
+COUNT() for number of orders.
+HAVING to filter groups based on their aggregate values.
+Example:
+
+SELECT
+    restaurant_id,
+    COUNT(*) AS total_orders,
+    SUM(total_amount) AS total_revenue,
+    AVG(total_amount) AS average_order_value
+FROM orders
+WHERE MONTH(order_date) = MONTH(CURRENT_DATE)
+  AND YEAR(order_date) = YEAR(CURRENT_DATE)
+GROUP BY restaurant_id
+HAVING COUNT(*) > 20;
+
+WHERE filters individual rows before grouping, whereas HAVING filters groups after aggregation. Therefore, HAVING is required for conditions such as COUNT(*) > 20.
+
+S4. INNER JOIN vs LEFT JOIN
+An INNER JOIN returns only orders whose restaurant_id has a matching restaurant.
+
+A LEFT JOIN returns every order, even when its restaurant no longer exists. In that case, the restaurant columns contain NULL.
+
+For this requirement, use LEFT JOIN:
+
+SELECT
+    o.order_id,
+    r.name AS restaurant_name,
+    o.total_amount
+FROM orders o
+LEFT JOIN restaurants r
+    ON o.restaurant_id = r.restaurant_id;
+
+This ensures historical orders are not lost merely because their restaurant record is missing.
+
+S5. VIEW
+A VIEW is useful because it provides the front-end team with a controlled, simplified representation of the underlying data.
+
+Advantages include:
+
+Hiding unnecessary/raw ID columns.
+Encapsulating complicated joins and aggregate calculations.
+Improving security by exposing only selected columns.
+Providing a consistent interface even when the underlying tables are complex.
+Two limitations are:
+
+A view may not support all INSERT, UPDATE, or DELETE operations, particularly when it contains joins or aggregate functions.
+Its results depend on the underlying tables, so changes to the source data immediately affect the view.
+S6. Transactions
+The appropriate mechanism is a database transaction.
+
+The wallet deduction and payment insertion should be treated as one atomic operation.
+
+Conceptually:
+
+START TRANSACTION;
+
+-- Deduct wallet
+-- Insert payment
+
+COMMIT;
+
+If the payment insertion fails:
+
+ROLLBACK;
+
+COMMIT permanently saves all changes made during the transaction.
+
+ROLLBACK cancels the uncommitted changes and returns the database to its previous state.
+
+SAVEPOINT creates an intermediate point to which the transaction can partially roll back:
+
+START TRANSACTION;
+
+-- Operation 1
+
+SAVEPOINT after_wallet;
+
+-- Operation 2
+
+ROLLBACK TO SAVEPOINT after_wallet;
+
+COMMIT;
+
+For the wallet/payment example, a complete ROLLBACK is generally appropriate when either operation fails because both operations must succeed together.
+
+Section B — Practical Coding
+Task 1 — Restaurant Database
+DROP DATABASE IF EXISTS foodapp_db;
+CREATE DATABASE foodapp_db;
+USE foodapp_db;
+
+CREATE TABLE restaurants (
+    restaurant_id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    city VARCHAR(50),
+    cuisine_type VARCHAR(50),
+    rating DECIMAL(3,1)
+);
+
+INSERT INTO restaurants (name, city, cuisine_type, rating)
+VALUES
+('Spice Garden', 'Ahmedabad', 'Indian', 4.5),
+('Urban Tadka', 'Mumbai', 'North Indian', 4.2),
+('Pizza Corner', 'Pune', 'Italian', 4.0),
+('Dosa House', 'Ahmedabad', 'South Indian', 4.7),
+('Curry Leaf', 'Delhi', 'Indian', 4.3),
+('Wok Express', 'Mumbai', 'Chinese', 3.9);
+
+-- Update one restaurant
+UPDATE restaurants
+SET rating = 4.6
+WHERE restaurant_id = 1;
+
+-- Delete one restaurant
+DELETE FROM restaurants
+WHERE restaurant_id = 6;
+
+-- Display restaurants by rating
+SELECT *
+FROM restaurants
+ORDER BY rating DESC;
+
+Task 2 — Aggregate Revenue Reporting
+USE foodapp_db;
+
+CREATE TABLE orders (
+    order_id INT PRIMARY KEY,
+    restaurant_id INT NOT NULL,
+    customer_name VARCHAR(100) NOT NULL,
+    total_amount DECIMAL(10,2) NOT NULL,
+    order_date DATE NOT NULL
+);
+
+INSERT INTO orders
+(order_id, restaurant_id, customer_name, total_amount, order_date)
+VALUES
+(1, 1, 'Amit', 1200.00, '2026-08-20'),
+(2, 1, 'Priya', 1800.00, '2026-08-21'),
+(3, 1, 'Rahul', 2500.00, '2026-08-22'),
+
+(4, 2, 'Neha', 3000.00, '2026-08-20'),
+(5, 2, 'Karan', 2500.00, '2026-08-23'),
+(6, 2, 'Meera', 1800.00, '2026-08-24'),
+
+(7, 3, 'Ravi', 1500.00, '2026-08-21'),
+(8, 3, 'Anita', 2200.00, '2026-08-25'),
+(9, 3, 'Vikas', 1700.00, '2026-08-26'),
+
+(10, 4, 'Sneha', 3500.00, '2026-08-24'),
+(11, 4, 'Arjun', 2000.00, '2026-08-27'),
+(12, 4, 'Pooja', 1800.00, '2026-08-28');
+
+Total revenue and average order value
+SELECT
+    restaurant_id,
+    SUM(total_amount) AS total_revenue,
+    AVG(total_amount) AS average_order_value
+FROM orders
+GROUP BY restaurant_id;
+
+Restaurants with revenue above Rs 5,000
+SELECT
+    restaurant_id,
+    SUM(total_amount) AS total_revenue
+FROM orders
+GROUP BY restaurant_id
+HAVING SUM(total_amount) > 5000;
+
+Five most recent orders
+SELECT *
+FROM orders
+ORDER BY order_date DESC
+LIMIT 5;
+
+Task 3 — JOINs and VIEW
+Because Task 3 specifies a separate two-table schema, it is safest to use different table names so it does not conflict with Task 1.
+
+CREATE TABLE task3_restaurants (
+    restaurant_id INT PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    city VARCHAR(50)
+);
+
+CREATE TABLE menu_items (
+    item_id INT PRIMARY KEY,
+    restaurant_id INT NOT NULL,
+    item_name VARCHAR(100) NOT NULL,
+    price DECIMAL(10,2) NOT NULL,
+    category VARCHAR(50),
+
+    CONSTRAINT fk_menu_restaurant
+        FOREIGN KEY (restaurant_id)
+        REFERENCES task3_restaurants(restaurant_id)
+);
+
+Insert restaurants
+INSERT INTO task3_restaurants
+(restaurant_id, name, city)
+VALUES
+(1, 'Spice Garden', 'Ahmedabad'),
+(2, 'Urban Tadka', 'Mumbai'),
+(3, 'Dosa House', 'Ahmedabad'),
+(4, 'Pizza Corner', 'Pune'),
+(5, 'Royal Bites', 'Delhi');
+
+Restaurant 5 intentionally has no menu items.
+
+Insert menu items
+INSERT INTO menu_items
+(item_id, restaurant_id, item_name, price, category)
+VALUES
+(1, 1, 'Paneer Tikka', 280.00, 'Starter'),
+(2, 1, 'Butter Naan', 60.00, 'Bread'),
+(3, 1, 'Dal Makhani', 220.00, 'Main Course'),
+
+(4, 2, 'Butter Chicken', 350.00, 'Main Course'),
+(5, 2, 'Tandoori Chicken', 400.00, 'Starter'),
+(6, 2, 'Garlic Naan', 80.00, 'Bread'),
+
+(7, 3, 'Masala Dosa', 180.00, 'South Indian'),
+(8, 3, 'Idli Sambar', 120.00, 'South Indian'),
+
+(9, 4, 'Margherita Pizza', 300.00, 'Pizza'),
+(10, 4, 'Farmhouse Pizza', 450.00, 'Pizza'),
+(11, 4, 'Garlic Bread', 150.00, 'Side'),
+(12, 4, 'Pasta Alfredo', 350.00, 'Pasta');
+
+INNER JOIN
+SELECT
+    r.name AS restaurant_name,
+    m.item_name,
+    m.price
+FROM task3_restaurants r
+INNER JOIN menu_items m
+    ON r.restaurant_id = m.restaurant_id;
+
+Only restaurants with menu items appear.
+
+LEFT JOIN
+SELECT
+    r.name AS restaurant_name,
+    m.item_name,
+    m.price
+FROM task3_restaurants r
+LEFT JOIN menu_items m
+    ON r.restaurant_id = m.restaurant_id;
+
+Royal Bites appears with NULL for item_name and price.
+
+Summary VIEW
+CREATE VIEW restaurant_menu_summary AS
+SELECT
+    r.name AS restaurant_name,
+    COUNT(m.item_id) AS total_menu_items,
+    AVG(m.price) AS average_item_price
+FROM task3_restaurants r
+LEFT JOIN menu_items m
+    ON r.restaurant_id = m.restaurant_id
+GROUP BY r.restaurant_id, r.name;
+
+Test it:
+
+SELECT *
+FROM restaurant_menu_summary;
+
+Using COUNT(m.item_id) rather than COUNT(*) is important because the restaurant with no menu items should have a count of 0, not 1.
+
+Task 4 — Order Placement Procedure
+MySQL 8.x uses stored procedures rather than Oracle-style PL/SQL syntax.
+
+First create customers:
+
+CREATE TABLE customers (
+    customer_id INT PRIMARY KEY,
+    customer_name VARCHAR(100) NOT NULL,
+    wallet_balance DECIMAL(10,2) NOT NULL
+);
+
+INSERT INTO customers
+VALUES
+(1, 'Amit', 10000.00),
+(2, 'Priya', 3000.00),
+(3, 'Rahul', 1500.00);
+
+For this task, create a separate order table:
+
+CREATE TABLE task4_orders (
+    order_id INT AUTO_INCREMENT PRIMARY KEY,
+    customer_id INT NOT NULL,
+    restaurant_id INT NOT NULL,
+    amount DECIMAL(10,2) NOT NULL,
+    order_date DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+Procedure
+DELIMITER //
+
+CREATE PROCEDURE place_order(
+    IN p_customer_id INT,
+    IN p_restaurant_id INT,
+    IN p_amount DECIMAL(10,2)
+)
+BEGIN
+    DECLARE v_balance DECIMAL(10,2);
+
+    START TRANSACTION;
+
+    SELECT wallet_balance
+    INTO v_balance
+    FROM customers
+    WHERE customer_id = p_customer_id
+    FOR UPDATE;
+
+    IF v_balance IS NULL THEN
+
+        ROLLBACK;
+
+        SELECT 'Customer does not exist' AS message;
+
+    ELSEIF v_balance < p_amount THEN
+
+        ROLLBACK;
+
+        SELECT 'Insufficient wallet balance' AS message;
+
+    ELSE
+
+        UPDATE customers
+        SET wallet_balance = wallet_balance - p_amount
+        WHERE customer_id = p_customer_id;
+
+        INSERT INTO task4_orders
+        (customer_id, restaurant_id, amount)
+        VALUES
+        (p_customer_id, p_restaurant_id, p_amount);
+
+        COMMIT;
+
+        SELECT 'Order placed successfully' AS message;
+
+    END IF;
+END //
+
+DELIMITER ;
+
+Test a successful order
+CALL place_order(1, 1, 2000.00);
+
+SELECT *
+FROM customers
+WHERE customer_id = 1;
+
+SELECT *
+FROM task4_orders;
+
+Test an insufficient-balance order
+Customer 3 has Rs 1,500:
+
+CALL place_order(3, 1, 5000.00);
+
+SELECT *
+FROM customers
+WHERE customer_id = 3;
+
+SELECT *
+FROM task4_orders;
+
+The wallet should remain unchanged and no order should be inserted.
+
+Section C — Mini Capstone
+Here is an integrated version that can be run separately.
+
+DROP DATABASE IF EXISTS food_delivery_capstone;
+CREATE DATABASE food_delivery_capstone;
+USE food_delivery_capstone;
+
+Tables
+CREATE TABLE restaurants (
+    restaurant_id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    city VARCHAR(50) NOT NULL,
+    cuisine_type VARCHAR(50) NOT NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE menu_items (
+    item_id INT AUTO_INCREMENT PRIMARY KEY,
+    restaurant_id INT NOT NULL,
+    item_name VARCHAR(100) NOT NULL,
+    price DECIMAL(10,2) NOT NULL,
+    category VARCHAR(50) NOT NULL,
+
+    CONSTRAINT fk_menu_restaurant_capstone
+        FOREIGN KEY (restaurant_id)
+        REFERENCES restaurants(restaurant_id)
+);
+
+CREATE TABLE orders (
+    order_id INT AUTO_INCREMENT PRIMARY KEY,
+    customer_name VARCHAR(100) NOT NULL,
+    restaurant_id INT NOT NULL,
+    item_id INT NOT NULL,
+    quantity INT NOT NULL,
+    total_amount DECIMAL(10,2) NOT NULL,
+    order_date DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT fk_order_restaurant
+        FOREIGN KEY (restaurant_id)
+        REFERENCES restaurants(restaurant_id)
+);
+
+Restaurants
+INSERT INTO restaurants
+(name, city, cuisine_type)
+VALUES
+('Spice Garden', 'Ahmedabad', 'Indian'),
+('Pizza Corner', 'Pune', 'Italian'),
+('Wok Express', 'Mumbai', 'Chinese');
+
+Menu
+INSERT INTO menu_items
+(restaurant_id, item_name, price, category)
+VALUES
+(1, 'Paneer Tikka', 280.00, 'Starter'),
+(1, 'Dal Makhani', 220.00, 'Main Course'),
+(1, 'Butter Naan', 60.00, 'Bread'),
+(1, 'Biryani', 300.00, 'Rice'),
+(1, 'Gulab Jamun', 100.00, 'Dessert'),
+
+(2, 'Margherita Pizza', 300.00, 'Pizza'),
+(2, 'Farmhouse Pizza', 450.00, 'Pizza'),
+(2, 'Pasta Alfredo', 350.00, 'Pasta'),
+(2, 'Garlic Bread', 150.00, 'Side'),
+(2, 'Brownie', 180.00, 'Dessert'),
+
+(3, 'Veg Noodles', 220.00, 'Noodles'),
+(3, 'Fried Rice', 250.00, 'Rice'),
+(3, 'Manchurian', 240.00, 'Starter'),
+(3, 'Spring Rolls', 180.00, 'Starter'),
+(3, 'Momos', 200.00, 'Starter');
+
+This provides more than four categories.
+
+15 orders
+INSERT INTO orders
+(customer_name, restaurant_id, item_id, quantity, total_amount, order_date)
+VALUES
+('Amit', 1, 1, 2, 560.00, '2026-08-01 10:00:00'),
+('Priya', 1, 2, 1, 220.00, '2026-08-02 11:00:00'),
+('Rahul', 1, 4, 2, 600.00, '2026-08-03 12:00:00'),
+('Neha', 1, 3, 3, 180.00, '2026-08-04 13:00:00'),
+('Karan', 1, 5, 2, 200.00, '2026-08-05 14:00:00'),
+
+('Meera', 2, 6, 1, 300.00, '2026-08-06 15:00:00'),
+('Ravi', 2, 7, 2, 900.00, '2026-08-07 16:00:00'),
+('Anita', 2, 8, 1, 350.00, '2026-08-08 17:00:00'),
+('Vikas', 2, 9, 2, 300.00, '2026-08-09 18:00:00'),
+('Sneha', 2, 10, 1, 180.00, '2026-08-10 19:00:00'),
+
+('Arjun', 3, 11, 2, 440.00, '2026-08-11 20:00:00'),
+('Pooja', 3, 12, 1, 250.00, '2026-08-12 21:00:00'),
+('Dev', 3, 13, 2, 480.00, '2026-08-13 12:00:00'),
+('Nisha', 3, 14, 1, 180.00, '2026-08-14 13:00:00'),
+('Rohan', 3, 15, 3, 600.00, '2026-08-15 14:00:00');
+
+Sales summary VIEW
+CREATE VIEW restaurant_sales_summary AS
+SELECT
+    r.name AS restaurant_name,
+    COUNT(o.order_id) AS total_orders,
+    COALESCE(SUM(o.total_amount), 0) AS total_revenue
+FROM restaurants r
+LEFT JOIN orders o
+    ON r.restaurant_id = o.restaurant_id
+GROUP BY r.restaurant_id, r.name;
+
+Test:
+
+SELECT *
+FROM restaurant_sales_summary;
+
+Audit table
+CREATE TABLE order_audit (
+    audit_id INT AUTO_INCREMENT PRIMARY KEY,
+    order_id INT NOT NULL,
+    restaurant_id INT NOT NULL,
+    action VARCHAR(20) NOT NULL,
+    log_time DATETIME NOT NULL
+);
+
+after_order_insert trigger
+DELIMITER //
+
+CREATE TRIGGER after_order_insert
+AFTER INSERT ON orders
+FOR EACH ROW
+BEGIN
+    INSERT INTO order_audit
+    (order_id, restaurant_id, action, log_time)
+    VALUES
+    (NEW.order_id, NEW.restaurant_id, 'INSERT', NOW());
+END //
+
+DELIMITER ;
+
+add_order procedure
+DELIMITER //
+
+CREATE PROCEDURE add_order(
+    IN p_customer_name VARCHAR(100),
+    IN p_restaurant_id INT,
+    IN p_item_id INT,
+    IN p_quantity INT
+)
+BEGIN
+    DECLARE v_restaurant_count INT DEFAULT 0;
+    DECLARE v_item_price DECIMAL(10,2);
+    DECLARE v_item_restaurant INT;
+    DECLARE v_total DECIMAL(10,2);
+
+    START TRANSACTION;
+
+    SELECT COUNT(*)
+    INTO v_restaurant_count
+    FROM restaurants
+    WHERE restaurant_id = p_restaurant_id;
+
+    IF v_restaurant_count = 0 THEN
+
+        ROLLBACK;
+
+        SELECT 'Restaurant does not exist. Order cancelled.'
+        AS message;
+
+    ELSE
+
+        SELECT price, restaurant_id
+        INTO v_item_price, v_item_restaurant
+        FROM menu_items
+        WHERE item_id = p_item_id;
+
+        IF v_item_price IS NULL THEN
+
+            ROLLBACK;
+
+            SELECT 'Menu item does not exist. Order cancelled.'
+            AS message;
+
+        ELSEIF v_item_restaurant <> p_restaurant_id THEN
+
+            ROLLBACK;
+
+            SELECT 'Menu item does not belong to restaurant.'
+            AS message;
+
+        ELSEIF p_quantity <= 0 THEN
+
+            ROLLBACK;
+
+            SELECT 'Quantity must be greater than zero.'
+            AS message;
+
+        ELSE
+
+            SET v_total = v_item_price * p_quantity;
+
+            INSERT INTO orders
+            (customer_name, restaurant_id, item_id, quantity, total_amount)
+            VALUES
+            (p_customer_name,
+             p_restaurant_id,
+             p_item_id,
+             p_quantity,
+             v_total);
+
+            COMMIT;
+
+            SELECT
+                'Order added successfully' AS message,
+                v_total AS total_amount;
+
+        END IF;
+    END IF;
+END //
+
+DELIMITER ;
+
+Test it
+CALL add_order('Test Customer', 1, 1, 2);
+
+SELECT *
+FROM orders
+ORDER BY order_id DESC
+LIMIT 1;
+
+SELECT *
+FROM order_audit
+ORDER BY audit_id DESC
+LIMIT 1;
+
+Test an invalid restaurant:
+
+CALL add_order('Test Customer', 999, 1, 2);
+
+Section D — AI-Augmented Learning
+Step 1 — AI prompt
+For the required submission, you can document a prompt such as:
+
+“Write a MySQL 8.x stored procedure named restaurant_monthly_summary that accepts restaurant_id and a month number from 1 to 12. It should return total orders, total revenue, and average order value for that restaurant during that month. If there are no orders, return a meaningful message instead of an empty result. Use aggregate functions and GROUP BY. The procedure must run in MySQL Workbench.”
+
+Original AI-style solution
+DELIMITER //
+
+CREATE PROCEDURE restaurant_monthly_summary(
+    IN p_restaurant_id INT,
+    IN p_month INT
+)
+BEGIN
+
+    SELECT
+        COUNT(*) AS total_orders,
+        SUM(total_amount) AS total_revenue,
+        AVG(total_amount) AS average_order_value
+    FROM orders
+    WHERE restaurant_id = p_restaurant_id
+      AND MONTH(order_date) = p_month
+    GROUP BY restaurant_id;
+
+END //
+
+DELIMITER ;
+
+Problem with this version
+When there are no matching orders, the GROUP BY produces no row at all. Therefore, it cannot return the requested meaningful message.
+
+It also does not validate whether the month is between 1 and 12.
+
+Improved version
+DELIMITER //
+
+CREATE PROCEDURE restaurant_monthly_summary(
+    IN p_restaurant_id INT,
+    IN p_month INT
+)
+BEGIN
+    DECLARE v_order_count INT DEFAULT 0;
+
+    IF p_month < 1 OR p_month > 12 THEN
+
+        SELECT 'Invalid month. Month must be between 1 and 12.'
+        AS message;
+
+    ELSE
+
+        SELECT COUNT(*)
+        INTO v_order_count
+        FROM orders
+        WHERE restaurant_id = p_restaurant_id
+          AND MONTH(order_date) = p_month;
+
+        IF v_order_count = 0 THEN
+
+            SELECT
+                'No orders found for this restaurant and month.'
+                AS message;
+
+        ELSE
+
+            SELECT
+                restaurant_id,
+                COUNT(*) AS total_orders,
+                SUM(total_amount) AS total_revenue,
+                AVG(total_amount) AS average_order_value
+            FROM orders
+            WHERE restaurant_id = p_restaurant_id
+              AND MONTH(order_date) = p_month
+            GROUP BY restaurant_id;
+
+        END IF;
+
+    END IF;
+END //
+
+DELIMITER ;
+
+Test with two combinations
+CALL restaurant_monthly_summary(1, 8);
+
+CALL restaurant_monthly_summary(2, 8);
+
+You can also demonstrate the no-order case:
+
+CALL restaurant_monthly_summary(1, 1);
+
+3–4 line improvement note
+The original procedure did not return a meaningful message when there were no matching orders because GROUP BY produced no result row. I added a preliminary COUNT(*) check to detect this situation. I also added validation to ensure that the month parameter is between 1 and 12. This makes the procedure more robust and satisfies the requirement for meaningful output in all cases.
+
+Suggested submission structure
+For your .sql file, keep the sections clearly separated:
+
+-- ============================================
+-- SECTION B - TASK 1
+-- Restaurant Database
+-- ============================================
+
+-- code...
+
+
+-- ============================================
+-- SECTION B - TASK 2
+-- Aggregate Revenue
+-- ============================================
+
+-- code...
+
+
+-- ============================================
+-- SECTION B - TASK 3
+-- JOINs and VIEW
+-- ============================================
+
+-- code...
+
+
+-- ============================================
+-- SECTION B - TASK 4
+-- Stored Procedure
+-- ============================================
+
+-- code...
+
+
+-- ============================================
+-- SECTION C - MINI CAPSTONE
+-- ============================================
+
+-- code...
+
+
+-- ============================================
+-- SECTION D - AI AUGMENTED LEARNING
+-- ============================================
+
+-- code...
+
+One important point: the assessment mixes the terms “PL/SQL” and MySQL 8.x. For MySQL Workbench, use MySQL stored-procedure syntax (DELIMITER, START TRANSACTION, DECLARE, SIGNAL, etc.), not Oracle PL/SQL syntax.
+
+
+
+Log in to upload a file and get help with it.
+
+
+Log in
+
+Sign up for free
+You said:
+
+proper answer sheet banak do english me
+
+ChatGPT said:
+Software Engineering — M5-A1
+M5: Database Management
+Complete Answer Sheet — English
+Student Name: __________________________
+Student ID: _____________________________
+Program: Software Engineering
+Assessment Code: M5-A1
+Stack: SQL / MySQL 8.x
+
+SECTION A — CONCEPT APPLICATION
+S1. Database Constraints
+In a food delivery application, constraints are important for maintaining data accuracy and consistency.
+
+restaurant_id as PRIMARY KEY:
+The restaurant_id in the restaurants table should be a primary key because every restaurant must have a unique identifier. It prevents duplicate restaurant IDs.
+
+name as NOT NULL:
+The restaurant name should be declared NOT NULL because every restaurant record must have a name. A restaurant without a name would be difficult to identify.
+
+restaurant_id as FOREIGN KEY:
+The restaurant_id in the menu_items table should be a foreign key referencing restaurants(restaurant_id). This ensures that every menu item belongs to an existing restaurant.
+
+order_id as PRIMARY KEY:
+The order_id in the orders table should be a primary key because every order must have a unique identifier.
+
+Without these constraints, duplicate IDs, missing restaurant names, and orphan menu items could occur. For example, a menu item could reference a restaurant that does not exist, resulting in inconsistent database records.
+
+S2. Importance of the WHERE Clause
+The WHERE clause is essential because it specifies exactly which records should be updated or deleted.
+
+For example, to cancel pending orders older than seven days:
+
+UPDATE orders
+SET status = 'Cancelled'
+WHERE order_date < CURRENT_DATE - INTERVAL 7 DAY
+  AND status = 'Pending';
+
+To delete unavailable menu items from closed restaurants:
+
+DELETE FROM menu_items
+WHERE status = 'Unavailable'
+  AND restaurant_id IN (
+      SELECT restaurant_id
+      FROM restaurants
+      WHERE status = 'Closed'
+  );
+
+If the WHERE clause is omitted from an UPDATE, all records in the table will be updated. Similarly, a DELETE statement without a WHERE clause can delete all records from the table. Therefore, a proper WHERE condition is essential to prevent accidental data modification or data loss.
+
+S3. Aggregate Revenue Report
+The following SQL clauses and aggregate functions can be used:
+
+WHERE — filters individual orders, such as orders from the current month.
+GROUP BY — groups orders by restaurant.
+COUNT() — calculates the number of orders.
+SUM() — calculates total revenue.
+AVG() — calculates average order value.
+HAVING — filters groups based on aggregate results.
+Example:
+
+SELECT
+    restaurant_id,
+    COUNT(*) AS total_orders,
+    SUM(total_amount) AS total_revenue,
+    AVG(total_amount) AS average_order_value
+FROM orders
+WHERE MONTH(order_date) = MONTH(CURRENT_DATE)
+  AND YEAR(order_date) = YEAR(CURRENT_DATE)
+GROUP BY restaurant_id
+HAVING COUNT(*) > 20;
+=======================================================
+S4. INNER JOIN and LEFT JOIN
+An INNER JOIN returns only records that have matching records in both tables.
+
+A LEFT JOIN returns all records from the left table, even when there is no matching record in the right table. The columns from the right table become NULL when no match exists.
+
+For the order history requirement, a LEFT JOIN should be used:
+
+SELECT
+    o.order_id,
+    r.name AS restaurant_name,
+    o.total_amount
+FROM orders o
+LEFT JOIN restaurants r
+    ON o.restaurant_id = r.restaurant_id;
+
+A LEFT JOIN is appropriate because the requirement
+states that every order must be displayed, 
+including orders referring to a restaurant that no longer exists.
+===========================================================
+S5. Database VIEW
+A VIEW is preferred because it provides the front-end team with a simplified and controlled representation of the database.
+
+The benefits include:
+
+It hides unnecessary raw ID columns.
+It can hide complex joins and calculations.
+It provides better control over which data is exposed.
+It gives the front-end team a consistent structure to query.
+Two limitations are:
+
+A view containing joins, grouping, or aggregate functions may not be directly updateable.
+The view depends on the underlying tables, so changes in the underlying data will affect the results returned by the view.
+Therefore, the top_restaurants view can provide the front-end with restaurant name, total orders, and average rating without giving direct access to all underlying tables.
+========================================================
+
+S6. Transaction Management
+A database transaction should be used to prevent inconsistency between the wallet deduction and payment record insertion.
+
+The operations should be treated as one atomic unit:
+
+START TRANSACTION;
+
+-- Deduct money from wallet
+
+-- Insert payment record
+
+COMMIT;
+
+If both operations are successful, COMMIT permanently saves the changes.
+
+If one operation fails, ROLLBACK removes all uncommitted changes:
+
+ROLLBACK;
+
+A SAVEPOINT creates a temporary point inside a transaction:
+
+START TRANSACTION;
+
+-- Operation 1
+
+SAVEPOINT payment_point;
+
+-- Operation 2
+
+ROLLBACK TO SAVEPOINT payment_point;
+
+COMMIT;
+
+==========================================================
+
+SECTION B — PRACTICAL CODING TASKS
+
+
+Task 1 — Design and Populate Restaurant Database
+DROP DATABASE IF EXISTS foodapp_db;
+
+CREATE DATABASE foodapp_db;
+
+USE foodapp_db;
+
+CREATE TABLE restaurants (
+    restaurant_id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    city VARCHAR(50),
+    cuisine_type VARCHAR(50),
+    rating DECIMAL(3,1)
+);
+
+Insert Restaurant Records
+INSERT INTO restaurants
+(name, city, cuisine_type, rating)
+VALUES
+('Spice Garden', 'Ahmedabad', 'Indian', 4.5),
+('Urban Tadka', 'Mumbai', 'North Indian', 4.2),
+('Pizza Corner', 'Pune', 'Italian', 4.0),
+('Dosa House', 'Ahmedabad', 'South Indian', 4.7),
+('Curry Leaf', 'Delhi', 'Indian', 4.3),
+('Wok Express', 'Mumbai', 'Chinese', 3.9);
+
+Update Restaurant Rating
+UPDATE restaurants
+SET rating = 4.6
+WHERE restaurant_id = 1;
+
+Delete One Restaurant
+DELETE FROM restaurants
+WHERE restaurant_id = 6;
+
+Display Restaurants Sorted by Rating
+SELECT *
+FROM restaurants
+ORDER BY rating DESC;
+
+Task 2 — Aggregate Revenue Reporting
+Create Orders Table
+USE foodapp_db;
+
+CREATE TABLE orders (
+    order_id INT PRIMARY KEY,
+    restaurant_id INT NOT NULL,
+    customer_name VARCHAR(100) NOT NULL,
+    total_amount DECIMAL(10,2) NOT NULL,
+    order_date DATE NOT NULL
+);
+
+Insert 12 Orders
+INSERT INTO orders
+(order_id, restaurant_id, customer_name, total_amount, order_date)
+VALUES
+(1, 1, 'Amit', 1200.00, '2026-08-20'),
+(2, 1, 'Priya', 1800.00, '2026-08-21'),
+(3, 1, 'Rahul', 2500.00, '2026-08-22'),
+
+(4, 2, 'Neha', 3000.00, '2026-08-20'),
+(5, 2, 'Karan', 2500.00, '2026-08-23'),
+(6, 2, 'Meera', 1800.00, '2026-08-24'),
+
+(7, 3, 'Ravi', 1500.00, '2026-08-21'),
+(8, 3, 'Anita', 2200.00, '2026-08-25'),
+(9, 3, 'Vikas', 1700.00, '2026-08-26'),
+
+(10, 4, 'Sneha', 3500.00, '2026-08-24'),
+(11, 4, 'Arjun', 2000.00, '2026-08-27'),
+(12, 4, 'Pooja', 1800.00, '2026-08-28');
+
+Total Revenue and Average Order Value
+SELECT
+    restaurant_id,
+    SUM(total_amount) AS total_revenue,
+    AVG(total_amount) AS average_order_value
+FROM orders
+GROUP BY restaurant_id;
+
+Restaurants with Revenue Above Rs 5,000
+SELECT
+    restaurant_id,
+    SUM(total_amount) AS total_revenue
+FROM orders
+GROUP BY restaurant_id
+HAVING SUM(total_amount) > 5000;
+
+Five Most Recent Orders
+SELECT *
+FROM orders
+ORDER BY order_date DESC
+LIMIT 5;
+
+Task 3 — Multi-Table JOINs and Menu Summary VIEW
+To avoid conflicts with the previous restaurants table, the following solution uses task3_restaurants.
+
+Create Restaurants Table
+CREATE TABLE task3_restaurants (
+    restaurant_id INT PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    city VARCHAR(50)
+);
+
+Create Menu Items Table
+CREATE TABLE menu_items (
+    item_id INT PRIMARY KEY,
+    restaurant_id INT NOT NULL,
+    item_name VARCHAR(100) NOT NULL,
+    price DECIMAL(10,2) NOT NULL,
+    category VARCHAR(50),
+
+    CONSTRAINT fk_menu_restaurant
+        FOREIGN KEY (restaurant_id)
+        REFERENCES task3_restaurants(restaurant_id)
+);
+
+Insert Restaurants
+INSERT INTO task3_restaurants
+(restaurant_id, name, city)
+VALUES
+(1, 'Spice Garden', 'Ahmedabad'),
+(2, 'Urban Tadka', 'Mumbai'),
+(3, 'Dosa House', 'Ahmedabad'),
+(4, 'Pizza Corner', 'Pune'),
+(5, 'Royal Bites', 'Delhi');
+
+Royal Bites intentionally has no menu items.
+
+Insert Menu Items
+INSERT INTO menu_items
+(item_id, restaurant_id, item_name, price, category)
+VALUES
+(1, 1, 'Paneer Tikka', 280.00, 'Starter'),
+(2, 1, 'Butter Naan', 60.00, 'Bread'),
+(3, 1, 'Dal Makhani', 220.00, 'Main Course'),
+
+(4, 2, 'Butter Chicken', 350.00, 'Main Course'),
+(5, 2, 'Tandoori Chicken', 400.00, 'Starter'),
+(6, 2, 'Garlic Naan', 80.00, 'Bread'),
+
+(7, 3, 'Masala Dosa', 180.00, 'South Indian'),
+(8, 3, 'Idli Sambar', 120.00, 'South Indian'),
+
+(9, 4, 'Margherita Pizza', 300.00, 'Pizza'),
+(10, 4, 'Farmhouse Pizza', 450.00, 'Pizza'),
+(11, 4, 'Garlic Bread', 150.00, 'Side'),
+(12, 4, 'Pasta Alfredo', 350.00, 'Pasta');
+
+INNER JOIN
+SELECT
+    r.name AS restaurant_name,
+    m.item_name,
+    m.price
+FROM task3_restaurants r
+INNER JOIN menu_items m
+    ON r.restaurant_id = m.restaurant_id;
+
+This query displays only restaurants that have matching menu items.
+
+LEFT JOIN
+SELECT
+    r.name AS restaurant_name,
+    m.item_name,
+    m.price
+FROM task3_restaurants r
+LEFT JOIN menu_items m
+    ON r.restaurant_id = m.restaurant_id;
+
+This query also displays Royal Bites, with NULL values for the menu item columns.
+
+Create Summary VIEW
+CREATE VIEW restaurant_menu_summary AS
+SELECT
+    r.name AS restaurant_name,
+    COUNT(m.item_id) AS total_menu_items,
+    AVG(m.price) AS average_item_price
+FROM task3_restaurants r
+LEFT JOIN menu_items m
+    ON r.restaurant_id = m.restaurant_id
+GROUP BY r.restaurant_id, r.name;
+
+Display VIEW
+SELECT *
+FROM restaurant_menu_summary;
+
+Task 4 — Order Placement Stored Procedure
+Create Customers Table
+CREATE TABLE customers (
+    customer_id INT PRIMARY KEY,
+    customer_name VARCHAR(100) NOT NULL,
+    wallet_balance DECIMAL(10,2) NOT NULL
+);
+
+Insert Customers
+INSERT INTO customers
+(customer_id, customer_name, wallet_balance)
+VALUES
+(1, 'Amit', 10000.00),
+(2, 'Priya', 3000.00),
+(3, 'Rahul', 1500.00);
+
+Create Orders Table for Task 4
+CREATE TABLE task4_orders (
+    order_id INT AUTO_INCREMENT PRIMARY KEY,
+    customer_id INT NOT NULL,
+    restaurant_id INT NOT NULL,
+    amount DECIMAL(10,2) NOT NULL,
+    order_date DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+Create place_order Procedure
+DELIMITER //
+
+CREATE PROCEDURE place_order(
+    IN p_customer_id INT,
+    IN p_restaurant_id INT,
+    IN p_amount DECIMAL(10,2)
+)
+BEGIN
+    DECLARE v_balance DECIMAL(10,2);
+
+    START TRANSACTION;
+
+    SELECT wallet_balance
+    INTO v_balance
+    FROM customers
+    WHERE customer_id = p_customer_id
+    FOR UPDATE;
+
+    IF v_balance IS NULL THEN
+
+        ROLLBACK;
+
+        SELECT 'Customer does not exist' AS message;
+
+    ELSEIF v_balance < p_amount THEN
+
+        ROLLBACK;
+
+        SELECT 'Insufficient wallet balance' AS message;
+
+    ELSE
+
+        UPDATE customers
+        SET wallet_balance = wallet_balance - p_amount
+        WHERE customer_id = p_customer_id;
+
+        INSERT INTO task4_orders
+        (customer_id, restaurant_id, amount)
+        VALUES
+        (p_customer_id, p_restaurant_id, p_amount);
+
+        COMMIT;
+
+        SELECT 'Order placed successfully' AS message;
+
+    END IF;
+END //
+
+DELIMITER ;
+
+Test Valid Order
+CALL place_order(1, 1, 2000.00);
+
+SELECT *
+FROM customers
+WHERE customer_id = 1;
+
+SELECT *
+FROM task4_orders;
+
+Expected result:
+
+Order placed successfully
+
+The customer's wallet should decrease by Rs 2,000 and a new order should be created.
+
+Test Insufficient Balance
+Customer 3 has only Rs 1,500.
+
+CALL place_order(3, 1, 5000.00);
+
+SELECT *
+FROM customers
+WHERE customer_id = 3;
+
+SELECT *
+FROM task4_orders;
+
+Expected result:
+
+Insufficient wallet balance
+
+---------------------------------------------------------
+
+SECTION C — MINI CAPSTONE PROJECT
+
+
+Food Delivery Platform — Backend Database
+Create Database
+DROP DATABASE IF EXISTS food_delivery_capstone;
+
+CREATE DATABASE food_delivery_capstone;
+
+USE food_delivery_capstone;
+
+Create Restaurants Table
+CREATE TABLE restaurants (
+    restaurant_id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    city VARCHAR(50) NOT NULL,
+    cuisine_type VARCHAR(50) NOT NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+Create Menu Items Table
+CREATE TABLE menu_items (
+    item_id INT AUTO_INCREMENT PRIMARY KEY,
+    restaurant_id INT NOT NULL,
+    item_name VARCHAR(100) NOT NULL,
+    price DECIMAL(10,2) NOT NULL,
+    category VARCHAR(50) NOT NULL,
+
+    CONSTRAINT fk_menu_restaurant_capstone
+        FOREIGN KEY (restaurant_id)
+        REFERENCES restaurants(restaurant_id)
+);
+
+Create Orders Table
+CREATE TABLE orders (
+    order_id INT AUTO_INCREMENT PRIMARY KEY,
+    customer_name VARCHAR(100) NOT NULL,
+    restaurant_id INT NOT NULL,
+    item_id INT NOT NULL,
+    quantity INT NOT NULL,
+    total_amount DECIMAL(10,2) NOT NULL,
+    order_date DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT fk_order_restaurant
+        FOREIGN KEY (restaurant_id)
+        REFERENCES restaurants(restaurant_id)
+);
+
+Insert Restaurants
+INSERT INTO restaurants
+(name, city, cuisine_type)
+VALUES
+('Spice Garden', 'Ahmedabad', 'Indian'),
+('Pizza Corner', 'Pune', 'Italian'),
+('Wok Express', 'Mumbai', 'Chinese');
+
+Insert Menu Items
+INSERT INTO menu_items
+(restaurant_id, item_name, price, category)
+VALUES
+(1, 'Paneer Tikka', 280.00, 'Starter'),
+(1, 'Dal Makhani', 220.00, 'Main Course'),
+(1, 'Butter Naan', 60.00, 'Bread'),
+(1, 'Biryani', 300.00, 'Rice'),
+(1, 'Gulab Jamun', 100.00, 'Dessert'),
+
+(2, 'Margherita Pizza', 300.00, 'Pizza'),
+(2, 'Farmhouse Pizza', 450.00, 'Pizza'),
+(2, 'Pasta Alfredo', 350.00, 'Pasta'),
+(2, 'Garlic Bread', 150.00, 'Side'),
+(2, 'Brownie', 180.00, 'Dessert'),
+
+(3, 'Veg Noodles', 220.00, 'Noodles'),
+(3, 'Fried Rice', 250.00, 'Rice'),
+(3, 'Manchurian', 240.00, 'Starter'),
+(3, 'Spring Rolls', 180.00, 'Starter'),
+(3, 'Momos', 200.00, 'Starter');
+
+Insert 15 Orders
+INSERT INTO orders
+(customer_name, restaurant_id, item_id, quantity, total_amount, order_date)
+VALUES
+('Amit', 1, 1, 2, 560.00, '2026-08-01 10:00:00'),
+('Priya', 1, 2, 1, 220.00, '2026-08-02 11:00:00'),
+('Rahul', 1, 4, 2, 600.00, '2026-08-03 12:00:00'),
+('Neha', 1, 3, 3, 180.00, '2026-08-04 13:00:00'),
+('Karan', 1, 5, 2, 200.00, '2026-08-05 14:00:00'),
+
+('Meera', 2, 6, 1, 300.00, '2026-08-06 15:00:00'),
+('Ravi', 2, 7, 2, 900.00, '2026-08-07 16:00:00'),
+('Anita', 2, 8, 1, 350.00, '2026-08-08 17:00:00'),
+('Vikas', 2, 9, 2, 300.00, '2026-08-09 18:00:00'),
+('Sneha', 2, 10, 1, 180.00, '2026-08-10 19:00:00'),
+
+('Arjun', 3, 11, 2, 440.00, '2026-08-11 20:00:00'),
+('Pooja', 3, 12, 1, 250.00, '2026-08-12 21:00:00'),
+('Dev', 3, 13, 2, 480.00, '2026-08-13 12:00:00'),
+('Nisha', 3, 14, 1, 180.00, '2026-08-14 13:00:00'),
+('Rohan', 3, 15, 3, 600.00, '2026-08-15 14:00:00');
+
+Create Sales Summary VIEW
+CREATE VIEW restaurant_sales_summary AS
+SELECT
+    r.name AS restaurant_name,
+    COUNT(o.order_id) AS total_orders,
+    COALESCE(SUM(o.total_amount), 0) AS total_revenue
+FROM restaurants r
+LEFT JOIN orders o
+    ON r.restaurant_id = o.restaurant_id
+GROUP BY r.restaurant_id, r.name;
+
+Test VIEW
+SELECT *
+FROM restaurant_sales_summary;
+
+Create Order Audit Table
+CREATE TABLE order_audit (
+    audit_id INT AUTO_INCREMENT PRIMARY KEY,
+    order_id INT NOT NULL,
+    restaurant_id INT NOT NULL,
+    action VARCHAR(20) NOT NULL,
+    log_time DATETIME NOT NULL
+);
+
+Create Trigger
+DELIMITER //
+
+CREATE TRIGGER after_order_insert
+AFTER INSERT ON orders
+FOR EACH ROW
+BEGIN
+    INSERT INTO order_audit
+    (order_id, restaurant_id, action, log_time)
+    VALUES
+    (NEW.order_id, NEW.restaurant_id, 'INSERT', NOW());
+END //
+
+DELIMITER ;
+
+Create add_order Procedure
+DELIMITER //
+
+CREATE PROCEDURE add_order(
+    IN p_customer_name VARCHAR(100),
+    IN p_restaurant_id INT,
+    IN p_item_id INT,
+    IN p_quantity INT
+)
+BEGIN
+    DECLARE v_restaurant_count INT DEFAULT 0;
+    DECLARE v_item_price DECIMAL(10,2);
+    DECLARE v_item_restaurant INT;
+    DECLARE v_total DECIMAL(10,2);
+
+    START TRANSACTION;
+
+    SELECT COUNT(*)
+    INTO v_restaurant_count
+    FROM restaurants
+    WHERE restaurant_id = p_restaurant_id;
+
+    IF v_restaurant_count = 0 THEN
+
+        ROLLBACK;
+
+        SELECT 'Restaurant does not exist. Order cancelled.'
+        AS message;
+
+    ELSE
+
+        SELECT price, restaurant_id
+        INTO v_item_price, v_item_restaurant
+        FROM menu_items
+        WHERE item_id = p_item_id;
+
+        IF v_item_price IS NULL THEN
+
+            ROLLBACK;
+
+            SELECT 'Menu item does not exist. Order cancelled.'
+            AS message;
+
+        ELSEIF v_item_restaurant <> p_restaurant_id THEN
+
+            ROLLBACK;
+
+            SELECT 'Menu item does not belong to restaurant.'
+            AS message;
+
+        ELSEIF p_quantity <= 0 THEN
+
+            ROLLBACK;
+
+            SELECT 'Quantity must be greater than zero.'
+            AS message;
+
+        ELSE
+
+            SET v_total = v_item_price * p_quantity;
+
+            INSERT INTO orders
+            (customer_name, restaurant_id, item_id, quantity, total_amount)
+            VALUES
+            (p_customer_name,
+             p_restaurant_id,
+             p_item_id,
+             p_quantity,
+             v_total);
+
+            COMMIT;
+
+            SELECT
+                'Order added successfully' AS message,
+                v_total AS total_amount;
+
+        END IF;
+    END IF;
+END //
+
+DELIMITER ;
+
+Test Successful Order
+CALL add_order('Test Customer', 1, 1, 2);
+
+SELECT *
+FROM orders
+ORDER BY order_id DESC
+LIMIT 1;
+
+Check Trigger Audit
+SELECT *
+FROM order_audit
+ORDER BY audit_id DESC
+LIMIT 1;
+
+Test Invalid Restaurant
+CALL add_order('Test Customer', 999, 1, 2);
+
+Expected message:
+
+Restaurant does not exist. Order cancelled.
+---------------------------------------------------------
+
+SECTION D — AI-AUGMENTED LEARNING
+Step 1 — Prompt Given to AI
+Prompt:
+
+Write a MySQL 8.x stored procedure named restaurant_monthly_summary that accepts restaurant_id and a month number from 1 to 12. It should return total orders, total revenue, and average order value for that restaurant during that month. If there are no orders, return a meaningful message instead of an empty result. Use aggregate functions and GROUP BY. The procedure must run successfully in MySQL Workbench.
+
+AI's Original Stored Procedure
+DELIMITER //
+
+CREATE PROCEDURE restaurant_monthly_summary(
+    IN p_restaurant_id INT,
+    IN p_month INT
+)
+BEGIN
+
+    SELECT
+        COUNT(*) AS total_orders,
+        SUM(total_amount) AS total_revenue,
+        AVG(total_amount) AS average_order_value
+    FROM orders
+    WHERE restaurant_id = p_restaurant_id
+      AND MONTH(order_date) = p_month
+    GROUP BY restaurant_id;
+
+END //
+
+DELIMITER ;
+
+Bug / Limitation Found
+The original procedure does not return a message when there are no orders. Because the query uses GROUP BY, no result row is returned when no matching orders exist.
+
+It also does not validate whether the supplied month is between 1 and 12.
+
+Corrected / Improved Procedure
+DELIMITER //
+
+CREATE PROCEDURE restaurant_monthly_summary(
+    IN p_restaurant_id INT,
+    IN p_month INT
+)
+BEGIN
+    DECLARE v_order_count INT DEFAULT 0;
+
+    IF p_month < 1 OR p_month > 12 THEN
+
+        SELECT
+            'Invalid month. Month must be between 1 and 12.'
+            AS message;
+
+    ELSE
+
+        SELECT COUNT(*)
+        INTO v_order_count
+        FROM orders
+        WHERE restaurant_id = p_restaurant_id
+          AND MONTH(order_date) = p_month;
+
+        IF v_order_count = 0 THEN
+
+            SELECT
+                'No orders found for this restaurant and month.'
+                AS message;
+
+        ELSE
+
+            SELECT
+                restaurant_id,
+                COUNT(*) AS total_orders,
+                SUM(total_amount) AS total_revenue,
+                AVG(total_amount) AS average_order_value
+            FROM orders
+            WHERE restaurant_id = p_restaurant_id
+              AND MONTH(order_date) = p_month
+            GROUP BY restaurant_id;
+
+        END IF;
+
+    END IF;
+END //
+
+DELIMITER ;
+
+Testing the Procedure
+CALL restaurant_monthly_summary(1, 8);
+
+CALL restaurant_monthly_summary(2, 8);
+
+Test No-Order Case
+CALL restaurant_monthly_summary(1, 1);
