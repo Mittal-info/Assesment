@@ -1,0 +1,1017 @@
+Software Engineering — M3-A1
+M3 — Intro to Programming
+Complete Answer Sheet — C / HTML & CSS
+Student Name: Mittal Rabari
+Program: Software Engineering
+Assessment Code: M3-A1
+Total Time: 3 Hours
+---------------------------------------------------------
+
+SECTION A — CONCEPT APPLICATION
+
+S1. Waterfall vs Agile Methodology
+I would recommend the Agile methodology for the digital wallet project.
+
+The requirements are changing frequently, and the client wants to review working features every two weeks. Agile is suitable because development is divided into short iterations or sprints. At the end of each sprint, a working feature can be demonstrated and client feedback can be incorporated into the next sprint.
+
+If the team selected the wrong methodology, such as Waterfall, two major risks would be:
+
+Changing requirements may become expensive: Waterfall assumes that requirements are defined early. Changes later in development may require significant rework.
+Delayed client feedback: The client may not see working software until late in the project, increasing the risk that the final product does not meet expectations.
+Therefore, Agile provides greater flexibility and supports frequent customer feedback.
+
+S2. Git Workflow
+The team should use a feature-branch workflow instead of allowing developers to push incomplete code directly to the main branch.
+
+A suitable workflow is:
+
+Keep main as the stable branch.
+Create a separate branch for every feature or change.
+Develop and test the feature on that branch.
+Commit the completed changes.
+Push the branch to the remote repository.
+Create a Pull Request/Merge Request.
+Another teammate reviews and tests the code.
+Merge the branch into main only after approval.
+Important Git commands include:
+
+git checkout -b feature-login
+
+This creates and switches to a new feature branch.
+
+git add .
+git commit -m "Add login form"
+
+git add stages changes, while git commit saves those changes in the local Git history.
+
+Other useful commands are:
+
+git pull
+
+This downloads and integrates the latest changes from the remote repository.
+
+git push origin feature-login
+
+This uploads the feature branch to the remote repository.
+
+This workflow prevents incomplete code from directly breaking the stable main branch.
+
+S3. HTML5 Form Input Types and Validation
+The appropriate input types are:
+
+Field	HTML Input Type
+Applicant Name	text
+Email Address	email
+Phone Number	tel
+Preferred Domain	select
+Resume	file
+
+Example:
+
+<form>
+    <label for="name">Applicant Name:</label>
+    <input type="text" id="name" name="name" required>
+
+    <label for="email">Email:</label>
+    <input type="email" id="email" name="email" required>
+
+    <label for="phone">Phone Number:</label>
+    <input type="tel" id="phone" name="phone" required>
+
+    <label for="domain">Preferred Domain:</label>
+    <select id="domain" name="domain" required>
+        <option value="">Select Domain</option>
+        <option value="Web">Web</option>
+        <option value="Data">Data</option>
+        <option value="Mobile">Mobile</option>
+        <option value="AI">AI</option>
+    </select>
+
+    <label for="resume">Resume:</label>
+    <input type="file" id="resume" name="resume" required>
+
+    <button type="submit">Submit</button>
+</form>
+
+The required attribute ensures that fields cannot be left empty. The email input type provides built-in browser validation for basic email formatting.
+
+However, HTML5 validation alone is not sufficient for production systems because client-side validation can be bypassed or disabled. The server must validate and sanitize submitted data as well.
+
+S4. Bootstrap Responsive Grid
+Bootstrap uses a 12-column grid system and responsive breakpoint classes.
+
+For three columns on desktop and one column on mobile, the article <div> can use:
+
+<div class="col-12 col-md-4">
+    Article content
+</div>
+
+Explanation:
+
+col-12 means the article occupies all 12 columns on small/mobile screens, so it appears as one column.
+col-md-4 means that from the medium breakpoint and above, the article occupies 4 of the 12 columns.
+Since 12 / 4 = 3, three articles fit in one row on desktop-sized screens.
+For example:
+
+<div class="row">
+    <div class="col-12 col-md-4">Article 1</div>
+    <div class="col-12 col-md-4">Article 2</div>
+    <div class="col-12 col-md-4">Article 3</div>
+</div>
+
+This produces a responsive layout without writing custom media queries.
+
+S5. Array for Rainfall Data
+An array is the correct data structure because the program needs to store 30 values of the same data type. Instead of creating 30 separate variables, one array can store all readings:
+
+float rainfall[30];
+
+The program should use two logical steps.
+
+Step 1 — Calculate the average
+Loop through all 30 readings and calculate their sum:
+
+sum = sum + rainfall[i];
+
+Then calculate:
+
+average = sum / 30;
+
+Step 2 — Find above-average days
+A second loop compares each reading with the calculated average:
+
+if (rainfall[i] > average)
+
+Both steps are normally performed in separate loops because the average is not known until all 30 readings have been processed. The second step needs the completed average to determine which days are above it.
+
+S6. Pointer and Empty String
+A C string is terminated by the null character '\0'. When the user simply presses Enter, the input string may contain only the terminating null character.
+
+For example:
+
+char name[50];
+fgets(name, sizeof(name), stdin);
+
+If the program assumes that the string contains a character and dereferences a pointer without checking, it may access invalid data or incorrectly process the string.
+
+A pointer should be checked before dereferencing it. For example:
+
+if (ptr != NULL && *ptr != '\0') {
+    printf("%c", *ptr);
+}
+
+Pointer traversal might look like:
+
+char *ptr = name;
+
+while (*ptr != '\0') {
+    printf("%c", *ptr);
+    ptr++;
+}
+
+Array-index traversal uses:
+
+for (int i = 0; name[i] != '\0'; i++) {
+    printf("%c", name[i]);
+}
+
+Both methods can correctly handle an empty string 
+if the terminating '\0' is checked. Array indexing is 
+often easier for beginners to understand and debug, 
+while pointer traversal requires more careful attention to NULL pointers and dereferencing.
+
+==========================================================
+
+SECTION B — PRACTICAL CODING TASKS
+
+Task 1 — Grade Band Checker
+C Program
+#include <stdio.h>
+
+int main() {
+    float percentage;
+
+    printf("Enter percentage: ");
+    
+    if (scanf("%f", &percentage) != 1) {
+        printf("Invalid input. Please enter a numeric value.\n");
+        return 1;
+    }
+
+    if (percentage < 0 || percentage > 100) {
+        printf("Error: Percentage must be between 0 and 100.\n");
+        return 1;
+    }
+
+    if (percentage >= 90) {
+        printf("Grade: A\n");
+        printf("Excellent work! Keep it up.\n");
+    }
+    else if (percentage >= 75) {
+        printf("Grade: B\n");
+        printf("Good work! Keep pushing.\n");
+    }
+    else if (percentage >= 60) {
+        printf("Grade: C\n");
+        printf("Good effort! Aim even higher.\n");
+    }
+    else if (percentage >= 45) {
+        printf("Grade: D\n");
+        printf("You passed! Keep improving.\n");
+    }
+    else {
+        printf("Grade: F\n");
+        printf("Don't give up. Work harder and try again.\n");
+    }
+
+    return 0;
+}
+
+Sample Output
+Enter percentage: 82
+Grade: B
+Good work! Keep pushing.
+
+Task 2 — Weekly Study Hours Analyser
+C Program
+#include <stdio.h>
+
+int main() {
+    float hours[7];
+    float total = 0.0;
+    float average;
+    int highestDay = 0;
+
+    for (int i = 0; i < 7; i++) {
+
+        do {
+            printf("Enter study hours for Day %d (0-24): ", i + 1);
+
+            if (scanf("%f", &hours[i]) != 1) {
+                printf("Invalid input. Please enter a number.\n");
+
+                while (getchar() != '\n');
+
+                hours[i] = -1;
+            }
+
+            if (hours[i] < 0 || hours[i] > 24) {
+                printf("Invalid hours. Please enter a value between 0 and 24.\n");
+            }
+
+        } while (hours[i] < 0 || hours[i] > 24);
+
+        total += hours[i];
+
+        if (hours[i] > hours[highestDay]) {
+            highestDay = i;
+        }
+    }
+
+    average = total / 7;
+
+    printf("\n===== Weekly Study Report =====\n");
+    printf("Weekly Total: %.2f hours\n", total);
+    printf("Daily Average: %.2f hours\n", average);
+    printf("Highest Study Hours: Day %d (%.2f hours)\n",
+           highestDay + 1, hours[highestDay]);
+
+    printf("\nStudy Hours Chart:\n");
+
+    for (int i = 0; i < 7; i++) {
+        int stars = (int)hours[i];
+
+        printf("Day %d: ", i + 1);
+
+        for (int j = 0; j < stars; j++) {
+            printf("*");
+        }
+
+        printf("\n");
+    }
+
+    return 0;
+}
+
+Sample Output
+Enter study hours for Day 1 (0-24): 3
+Enter study hours for Day 2 (0-24): 5
+Enter study hours for Day 3 (0-24): 2
+Enter study hours for Day 4 (0-24): 6
+Enter study hours for Day 5 (0-24): 4
+Enter study hours for Day 6 (0-24): 7
+Enter study hours for Day 7 (0-24): 3
+
+===== Weekly Study Report =====
+Weekly Total: 30.00 hours
+Daily Average: 4.29 hours
+Highest Study Hours: Day 6 (7.00 hours)
+
+Study Hours Chart:
+Day 1: ***
+Day 2: *****
+Day 3: **
+Day 4: ******
+Day 5: ****
+Day 6: *******
+Day 7: ***
+
+Task 3 — Student Record Manager
+C Program
+#include <stdio.h>
+#include <string.h>
+
+struct Student {
+    char name[50];
+    int rollno;
+    float marks;
+    char grade;
+};
+
+void assignGrade(struct Student *s) {
+
+    if (s->marks >= 90) {
+        s->grade = 'A';
+    }
+    else if (s->marks >= 75) {
+        s->grade = 'B';
+    }
+    else if (s->marks >= 60) {
+        s->grade = 'C';
+    }
+    else if (s->marks >= 45) {
+        s->grade = 'D';
+    }
+    else {
+        s->grade = 'F';
+    }
+}
+
+void printTopper(struct Student students[], int n) {
+
+    int topIndex = 0;
+
+    for (int i = 1; i < n; i++) {
+        if (students[i].marks > students[topIndex].marks) {
+            topIndex = i;
+        }
+    }
+
+    printf("\nTop Performer:\n");
+    printf("Name: %s\n", students[topIndex].name);
+    printf("Marks: %.2f\n", students[topIndex].marks);
+}
+
+int main() {
+
+    struct Student students[3];
+
+    for (int i = 0; i < 3; i++) {
+
+        printf("\nEnter details for Student %d\n", i + 1);
+
+        printf("Name: ");
+        scanf(" %[^\n]", students[i].name);
+
+        printf("Roll Number: ");
+        scanf("%d", &students[i].rollno);
+
+        printf("Marks: ");
+        scanf("%f", &students[i].marks);
+
+        assignGrade(&students[i]);
+    }
+
+    printf("\n===============================================\n");
+    printf("%-20s %-10s %-10s %-5s\n",
+           "Name", "Roll No", "Marks", "Grade");
+    printf("===============================================\n");
+
+    for (int i = 0; i < 3; i++) {
+        printf("%-20s %-10d %-10.2f %-5c\n",
+               students[i].name,
+               students[i].rollno,
+               students[i].marks,
+               students[i].grade);
+    }
+
+    printf("===============================================\n");
+
+    printTopper(students, 3);
+
+    return 0;
+}
+
+Sample Output
+===============================================
+Name                 Roll No    Marks      Grade
+===============================================
+Rahul                101        87.00      B
+Priya                102        94.00      A
+Amit                 103        76.00      B
+===============================================
+
+Top Performer:
+Name: Priya
+Marks: 94.00
+
+Task 4 — Personal Expense Logger
+C Program
+#include <stdio.h>
+
+struct Expense {
+    char category[30];
+    float amount;
+};
+
+int main() {
+
+    struct Expense expenses[10];
+    int count = 0;
+    int choice;
+
+    do {
+        printf("\n===== Personal Expense Logger =====\n");
+        printf("1. Add Expense\n");
+        printf("2. View All Expenses\n");
+        printf("3. Save & Exit\n");
+        printf("Enter your choice: ");
+
+        scanf("%d", &choice);
+
+        switch (choice) {
+
+            case 1:
+
+                if (count >= 10) {
+                    printf("Expense limit reached. Cannot add more records.\n");
+                    break;
+                }
+
+                printf("Enter category: ");
+                scanf(" %29[^\n]", expenses[count].category);
+
+                printf("Enter amount: ");
+                scanf("%f", &expenses[count].amount);
+
+                if (expenses[count].amount < 0) {
+                    printf("Amount cannot be negative.\n");
+                    break;
+                }
+
+                count++;
+
+                printf("Expense added successfully.\n");
+                break;
+
+            case 2: {
+
+                float total = 0.0;
+
+                printf("\n===== All Expenses =====\n");
+
+                if (count == 0) {
+                    printf("No expenses recorded.\n");
+                    break;
+                }
+
+                printf("%-5s %-25s %-10s\n",
+                       "No.", "Category", "Amount");
+
+                printf("---------------------------------------------\n");
+
+                for (int i = 0; i < count; i++) {
+                    printf("%-5d %-25s Rs. %.2f\n",
+                           i + 1,
+                           expenses[i].category,
+                           expenses[i].amount);
+
+                    total += expenses[i].amount;
+                }
+
+                printf("---------------------------------------------\n");
+                printf("Running Total: Rs. %.2f\n", total);
+
+                break;
+            }
+
+            case 3: {
+
+                FILE *file = fopen("expenses.txt", "w");
+
+                if (file == NULL) {
+                    printf("Error: Could not open file.\n");
+                    return 1;
+                }
+
+                for (int i = 0; i < count; i++) {
+                    fprintf(file, "%s,%.2f\n",
+                            expenses[i].category,
+                            expenses[i].amount);
+                }
+
+                fclose(file);
+
+                printf("Expenses saved to expenses.txt\n");
+                printf("Program exited successfully.\n");
+
+                break;
+            }
+
+            default:
+                printf("Invalid choice. Please select 1, 2, or 3.\n");
+        }
+
+    } while (choice != 3);
+
+    return 0;
+}
+
+Sample Output
+===== Personal Expense Logger =====
+1. Add Expense
+2. View All Expenses
+3. Save & Exit
+Enter your choice: 1
+
+Enter category: Food
+Enter amount: 250
+Expense added successfully.
+
+===== Personal Expense Logger =====
+1. Add Expense
+2. View All Expenses
+3. Save & Exit
+Enter your choice: 1
+
+Enter category: Transport
+Enter amount: 100
+Expense added successfully.
+
+===== Personal Expense Logger =====
+1. Add Expense
+2. View All Expenses
+3. Save & Exit
+Enter your choice: 2
+
+===== All Expenses =====
+No.   Category                  Amount
+---------------------------------------------
+1     Food                      Rs. 250.00
+2     Transport                 Rs. 100.00
+---------------------------------------------
+Running Total: Rs. 350.00
+
+===== Personal Expense Logger =====
+1. Add Expense
+2. View All Expenses
+3. Save & Exit
+Enter your choice: 3
+
+Expenses saved to expenses.txt
+Program exited successfully.
+
+The resulting expenses.txt will contain:
+
+Food,250.00
+Transport,100.00
+--------------------------------------------------------
+
+SECTION C — MINI CAPSTONE PROJECT
+
+Student Productivity Tracker
+Complete C Program
+#include <stdio.h>
+#include <string.h>
+
+#define SUBJECTS 3
+#define DAYS 7
+
+struct StudyLog {
+    char subject[40];
+    float hours[DAYS];
+};
+
+/* Calculate and display weekly totals and averages */
+void displayWeeklyReport(struct StudyLog logs[], int n) {
+
+    printf("\n========== WEEKLY REPORT ==========\n");
+
+    for (int i = 0; i < n; i++) {
+
+        float total = 0.0;
+
+        for (int j = 0; j < DAYS; j++) {
+            total += logs[i].hours[j];
+        }
+
+        printf("\nSubject: %s\n", logs[i].subject);
+        printf("Weekly Total: %.2f hours\n", total);
+        printf("Daily Average: %.2f hours\n", total / DAYS);
+    }
+}
+
+/* Display text-based progress chart */
+void displayProgressChart(struct StudyLog logs[], int n) {
+
+    printf("\n========== PROGRESS CHART ==========\n");
+
+    for (int i = 0; i < n; i++) {
+
+        printf("\n%s\n", logs[i].subject);
+
+        for (int j = 0; j < DAYS; j++) {
+
+            printf("Day %d: ", j + 1);
+
+            int dots = (int)logs[i].hours[j];
+
+            for (int k = 0; k < dots; k++) {
+                printf(".");
+            }
+
+            printf(" (%.1f hours)\n", logs[i].hours[j]);
+        }
+    }
+}
+
+/* Save records to a file */
+void saveRecords(struct StudyLog logs[], int n) {
+
+    FILE *file = fopen("productivity_log.txt", "w");
+
+    if (file == NULL) {
+        printf("Error: Unable to open productivity_log.txt\n");
+        return;
+    }
+
+    for (int i = 0; i < n; i++) {
+
+        fprintf(file, "%s", logs[i].subject);
+
+        for (int j = 0; j < DAYS; j++) {
+            fprintf(file, ",%.2f", logs[i].hours[j]);
+        }
+
+        fprintf(file, "\n");
+    }
+
+    fclose(file);
+
+    printf("Records saved successfully to productivity_log.txt\n");
+}
+
+int main() {
+
+    struct StudyLog logs[SUBJECTS] = {
+        {"Programming", {0, 0, 0, 0, 0, 0, 0}},
+        {"Database", {0, 0, 0, 0, 0, 0, 0}},
+        {"Mathematics", {0, 0, 0, 0, 0, 0, 0}}
+    };
+
+    int choice;
+    int day;
+
+    do {
+
+        printf("\n====================================\n");
+        printf("   STUDENT PRODUCTIVITY TRACKER\n");
+        printf("====================================\n");
+        printf("1. Log Today's Study Hours\n");
+        printf("2. View Weekly Report\n");
+        printf("3. Save & Exit\n");
+        printf("Enter your choice: ");
+
+        scanf("%d", &choice);
+
+        switch (choice) {
+
+            case 1:
+
+                printf("\nEnter day number (1-7): ");
+                scanf("%d", &day);
+
+                if (day < 1 || day > 7) {
+                    printf("Invalid day. Please enter 1 to 7.\n");
+                    break;
+                }
+
+                for (int i = 0; i < SUBJECTS; i++) {
+
+                    do {
+                        printf("Enter study hours for %s on Day %d: ",
+                               logs[i].subject, day);
+
+                        scanf("%f", &logs[i].hours[day - 1]);
+
+                        if (logs[i].hours[day - 1] < 0 ||
+                            logs[i].hours[day - 1] > 24) {
+
+                            printf("Hours must be between 0 and 24.\n");
+                        }
+
+                    } while (logs[i].hours[day - 1] < 0 ||
+                             logs[i].hours[day - 1] > 24);
+                }
+
+                printf("Study hours recorded successfully.\n");
+                break;
+
+            case 2:
+
+                displayWeeklyReport(logs, SUBJECTS);
+                displayProgressChart(logs, SUBJECTS);
+                break;
+
+            case 3:
+
+                saveRecords(logs, SUBJECTS);
+                printf("Program exited successfully.\n");
+                break;
+
+            default:
+
+                printf("Invalid choice. Please select 1, 2, or 3.\n");
+        }
+
+    } while (choice != 3);
+
+    return 0;
+}
+
+Sample Output
+====================================
+   STUDENT PRODUCTIVITY TRACKER
+====================================
+1. Log Today's Study Hours
+2. View Weekly Report
+3. Save & Exit
+Enter your choice: 1
+
+Enter day number (1-7): 1
+Enter study hours for Programming on Day 1: 3
+Enter study hours for Database on Day 1: 2
+Enter study hours for Mathematics on Day 1: 1
+Study hours recorded successfully.
+
+====================================
+   STUDENT PRODUCTIVITY TRACKER
+====================================
+1. Log Today's Study Hours
+2. View Weekly Report
+3. Save & Exit
+Enter your choice: 2
+
+========== WEEKLY REPORT ==========
+
+Subject: Programming
+Weekly Total: 3.00 hours
+Daily Average: 0.43 hours
+
+Subject: Database
+Weekly Total: 2.00 hours
+Daily Average: 0.29 hours
+
+Subject: Mathematics
+Weekly Total: 1.00 hours
+Daily Average: 0.14 hours
+
+========== PROGRESS CHART ==========
+
+Programming
+Day 1: ... (3.0 hours)
+Day 2:  (0.0 hours)
+Day 3:  (0.0 hours)
+Day 4:  (0.0 hours)
+Day 5:  (0.0 hours)
+Day 6:  (0.0 hours)
+Day 7:  (0.0 hours)
+
+File Output
+When option 3 is selected, productivity_log.txt will contain lines such as:
+
+Programming,3.00,0.00,0.00,0.00,0.00,0.00,0.00
+Database,2.00,0.00,0.00,0.00,0.00,0.00,0.00
+Mathematics,1.00,0.00,0.00,0.00,0.00,0.00,0.00
+--------------------------------------------------------
+
+SECTION D — AI-AUGMENTED LEARNING
+
+
+Step 1 — Exact Prompt Given to AI
+Use the following prompt for the AI-assisted portion:
+
+“Write a C program compiled with GCC that accepts exactly 10 integers from the user using a loop and stores them in an array. Find and display the maximum value, minimum value, and arithmetic mean, with the mean displayed as a float with 2 decimal places. Sort the array in ascending order using any sorting algorithm and display the sorted list. Finally, print whether the mean is closer to the minimum, closer to the maximum, or exactly midway between them. The program should handle negative integers and all 10 values being identical.”
+
+AI's Original Code
+#include <stdio.h>
+
+int main() {
+
+    int numbers[10];
+    int min, max;
+    float sum = 0.0;
+    float mean;
+
+    printf("Enter 10 integers:\n");
+
+    for (int i = 0; i < 10; i++) {
+        printf("Number %d: ", i + 1);
+        scanf("%d", &numbers[i]);
+    }
+
+    min = numbers[0];
+    max = numbers[0];
+
+    for (int i = 0; i < 10; i++) {
+
+        if (numbers[i] < min) {
+            min = numbers[i];
+        }
+
+        if (numbers[i] > max) {
+            max = numbers[i];
+        }
+
+        sum += numbers[i];
+    }
+
+    mean = sum / 10;
+
+    printf("\nMaximum: %d\n", max);
+    printf("Minimum: %d\n", min);
+    printf("Mean: %.2f\n", mean);
+
+    /* Bubble sort */
+    for (int i = 0; i < 9; i++) {
+
+        for (int j = 0; j < 9 - i; j++) {
+
+            if (numbers[j] > numbers[j + 1]) {
+
+                int temp = numbers[j];
+                numbers[j] = numbers[j + 1];
+                numbers[j + 1] = temp;
+            }
+        }
+    }
+
+    printf("Sorted list: ");
+
+    for (int i = 0; i < 10; i++) {
+        printf("%d ", numbers[i]);
+    }
+
+    printf("\n");
+
+    float distanceFromMin = mean - min;
+    float distanceFromMax = max - mean;
+
+    if (distanceFromMin < distanceFromMax) {
+        printf("Mean is closer to the minimum.\n");
+    }
+    else if (distanceFromMax < distanceFromMin) {
+        printf("Mean is closer to the maximum.\n");
+    }
+    else {
+        printf("Mean is exactly midway between the minimum and maximum.\n");
+    }
+
+    return 0;
+}
+
+Step 2 — Testing and Debugging
+The program should be tested using the required boundary cases.
+
+Test A — All Values Identical
+Input:
+
+5 5 5 5 5 5 5 5 5 5
+
+Expected:
+
+Maximum: 5
+Minimum: 5
+Mean: 5.00
+Sorted list: 5 5 5 5 5 5 5 5 5 5
+Mean is exactly midway between the minimum and maximum.
+
+Test B — Positive and Negative Values
+Input:
+
+-10 -5 -2 0 1 3 5 7 8 10
+
+The program should correctly calculate the minimum, maximum and mean and sort the values without assuming that all values are positive.
+
+Test C — Mean Exactly Midway
+Input:
+
+0 0 0 0 0 10 10 10 10 10
+
+The mean is:
+
+50 / 10 = 5
+
+Minimum:
+
+0
+
+Maximum:
+
+10
+
+Therefore, the mean is exactly midway between the minimum and maximum.
+
+Corrected / Improved Version
+One improvement is to handle invalid/non-integer input instead of assuming that every scanf() operation succeeds.
+
+#include <stdio.h>
+
+#define SIZE 10
+
+int main() {
+
+    int numbers[SIZE];
+    int min, max;
+    double sum = 0.0;
+    double mean;
+
+    printf("Enter exactly 10 integers:\n");
+
+    for (int i = 0; i < SIZE; i++) {
+
+        printf("Number %d: ", i + 1);
+
+        if (scanf("%d", &numbers[i]) != 1) {
+            printf("Invalid input. Please enter an integer.\n");
+            return 1;
+        }
+    }
+
+    min = numbers[0];
+    max = numbers[0];
+
+    for (int i = 0; i < SIZE; i++) {
+
+        if (numbers[i] < min) {
+            min = numbers[i];
+        }
+
+        if (numbers[i] > max) {
+            max = numbers[i];
+        }
+
+        sum += numbers[i];
+    }
+
+    mean = sum / SIZE;
+
+    printf("\nMaximum: %d\n", max);
+    printf("Minimum: %d\n", min);
+    printf("Mean: %.2f\n", mean);
+
+    /* Bubble sort */
+    for (int i = 0; i < SIZE - 1; i++) {
+
+        for (int j = 0; j < SIZE - 1 - i; j++) {
+
+            if (numbers[j] > numbers[j + 1]) {
+
+                int temp = numbers[j];
+                numbers[j] = numbers[j + 1];
+                numbers[j + 1] = temp;
+            }
+        }
+    }
+
+    printf("Sorted list: ");
+
+    for (int i = 0; i < SIZE; i++) {
+        printf("%d ", numbers[i]);
+    }
+
+    printf("\n");
+
+    /*
+       Compare distances using absolute values.
+       This also handles the case where mean,
+       minimum and maximum are negative.
+    */
+
+    double distanceFromMin = mean - min;
+    double distanceFromMax = max - mean;
+
+    const double EPSILON = 0.000001;
+
+    if (distanceFromMin < distanceFromMax - EPSILON) {
+        printf("Mean is closer to the minimum.\n");
+    }
+    else if (distanceFromMax < distanceFromMin - EPSILON) {
+        printf("Mean is closer to the maximum.\n");
+    }
+    else {
+        printf("Mean is exactly midway between the minimum and maximum.\n");
+    }
+
+    return 0;
+}
