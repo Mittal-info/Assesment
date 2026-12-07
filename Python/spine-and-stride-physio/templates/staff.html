@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% block title %}Staff dashboard{% endblock %}
+{% block content %}
+<h1 class="section-heading">Staff booking desk</h1><p class="text-muted">Update a booking status and save without refreshing the page.</p>
+<div id="status-message" class="alert d-none" role="status"></div>
+<div class="table-responsive"><table class="table table-hover align-middle bg-white"><thead><tr><th>#</th><th>Patient</th><th>Service</th><th>Date</th><th>Amount</th><th>Status</th><th></th></tr></thead><tbody>
+{% for b in bookings %}<tr id="booking-row-{{ b.id }}"><td>{{ b.id }}</td><td>{{ b.name }}<br><small class="text-muted">{{ b.phone }}</small></td><td>{{ b.service.name }}</td><td>{{ b.date }}</td><td>Rs. {{ b.amount|floatformat:2 }}</td><td><select class="form-select form-select-sm status-select" id="status-{{ b.id }}">{% for value,label in statuses %}<option value="{{ value }}" {% if b.status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></td><td><button class="btn btn-sm btn-primary save-status" data-id="{{ b.id }}">Save</button></td></tr>
+{% empty %}<tr><td colspan="7">No bookings yet.</td></tr>{% endfor %}
+</tbody></table></div>
+{% endblock %}
+{% block scripts %}
+<script>
+function getCookie(name) {
+  const value = `; ${document.cookie}`;
+  const parts = value.split(`; ${name}=`);
+  if (parts.length === 2) return parts.pop().split(';').shift();
+}
+document.querySelectorAll(".save-status").forEach(button => {
+  button.addEventListener("click", async () => {
+    const id = button.dataset.id;
+    const status = document.getElementById(`status-${id}`).value;
+    const message = document.getElementById("status-message");
+    button.disabled = true;
+    try {
+      const response = await fetch(`/staff/${id}/status/`, {
+        method: "POST",
+        headers: {"Content-Type": "application/json", "X-CSRFToken": getCookie("csrftoken")},
+        body: JSON.stringify({status: status})
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Could not update status.");
+      message.className = "alert alert-success";
+      message.textContent = `Booking ${data.id} updated to ${data.status}. Amount: Rs. ${data.amount}`;
+      document.getElementById(`booking-row-${id}`).dataset.status = data.status;
+    } catch (error) {
+      message.className = "alert alert-danger";
+      message.textContent = error.message;
+    } finally {
+      message.classList.remove("d-none");
+      button.disabled = false;
+    }
+  });
+});
+</script>
+{% endblock %}

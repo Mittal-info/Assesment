@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% block title %}Booking statistics{% endblock %}
+{% block content %}
+<h1 class="section-heading">Booking statistics</h1><p class="text-muted">Only Booked and Done bookings are included. Cancelled bookings are excluded.</p>
+<div class="table-responsive"><table class="table table-bordered bg-white"><thead><tr><th>Treatment type</th><th>Booking count</th><th>Amount</th></tr></thead><tbody>
+{% for row in rows %}<tr><td>{{ row.type.name }}</td><td>{{ row.count }}</td><td>Rs. {{ row.amount|floatformat:2 }}</td></tr>{% endfor %}
+</tbody><tfoot><tr class="fw-bold"><td>Total</td><td>{{ total_count }}</td><td>Rs. {{ total_amount|floatformat:2 }}</td></tr></tfoot></table></div>
+<div class="summary-card"><div><small>Total bookings</small><div class="h3">{{ total_count }}</div></div><div><small>Average amount</small><div class="h3">Rs. {{ average|floatformat:2 }}</div></div></div>
+{% endblock %}

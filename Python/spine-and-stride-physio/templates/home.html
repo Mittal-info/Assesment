@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block title %}Home | Spine &amp; Stride{% endblock %}
+{% block content %}
+<section class="hero p-4 p-md-5 rounded-4 mb-4">
+  <div class="row align-items-center"><div class="col-lg-8">
+    <span class="eyebrow">MOVE BETTER. LIVE STRONGER.</span>
+    <h1 class="display-5 fw-bold mt-2">Physiotherapy care, made simple.</h1>
+    <p class="lead">Spine &amp; Stride Physio helps patients book the right rehabilitation package online and see the session price clearly before confirming.</p>
+    <a class="btn btn-primary btn-lg" href="{% url 'book' %}">Book a session</a>
+    <a class="btn btn-outline-dark btn-lg ms-2" href="{% url 'services' %}">View services</a>
+  </div></div>
+</section>
+<h2 class="section-heading mb-3">Our treatment packages</h2>
+<div class="row g-3">
+{% for item in types %}
+  <div class="col-md-4"><div class="card h-100 package-card"><div class="card-body">
+    <span class="type-number">TYPE {{ item.type_no }}</span><h3 class="h4 mt-2">{{ item.name }}</h3>
+    <p>{{ item.description }}</p><p class="fw-semibold">{{ item.rate_description }}</p>
+    <small class="text-muted">Maximum {{ item.max_sessions }} sessions</small>
+  </div></div></div>
+{% empty %}<p>Starter package data has not been loaded yet. Run <code>python manage.py setup_demo</code>.</p>{% endfor %}
+</div>
+{% endblock %}

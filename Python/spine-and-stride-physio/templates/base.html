@@ -1,0 +1,42 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Spine &amp; Stride Physio{% endblock %}</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark site-nav">
+  <div class="container">
+    <a class="navbar-brand fw-bold" href="{% url 'home' %}">Spine &amp; Stride</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"><span class="navbar-toggler-icon"></span></button>
+    <div class="collapse navbar-collapse" id="mainNav">
+      <div class="navbar-nav ms-auto align-items-lg-center">
+        <a class="nav-link" href="{% url 'home' %}">Home</a>
+        <a class="nav-link" href="{% url 'services' %}">Services</a>
+        <a class="nav-link" href="{% url 'book' %}">Book</a>
+        <a class="nav-link" href="{% url 'search' %}">Search</a>
+        <a class="nav-link" href="{% url 'stats' %}">Stats</a>
+        {% if user.is_authenticated %}
+          <span class="navbar-text text-white ms-lg-3">Hello, {{ user.username }}</span>
+          <a class="nav-link" href="{% url 'staff' %}">Staff</a>
+          <form method="post" action="{% url 'logout' %}" class="ms-lg-2">{% csrf_token %}<button class="btn btn-sm btn-outline-light" type="submit">Logout</button></form>
+        {% else %}
+          <a class="nav-link" href="{% url 'login' %}">Staff Login</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</nav>
+<main class="container py-4">
+  {% for message in messages %}<div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show">{{ message }}<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>{% endfor %}
+  {% block content %}{% endblock %}
+</main>
+<footer class="site-footer mt-5 py-4"><div class="container text-center">Spine &amp; Stride Physio · Vastrapur, Ahmedabad</div></footer>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>
